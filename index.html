@@ -3,51 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مستودع الملفات</title>
+  <title>مركز الملفات والأكواد</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .box { max-width: 820px; margin: auto; background: #1e293b; padding: 20px; border-radius: 14px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .panel { display: none; background: #0f172a; padding: 14px; border-radius: 12px; margin: 12px 0; border: 1px solid #334155; }
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-inner: #0f172a;
+      --border: #24324d;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 880px; margin: auto; }
+    .header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .btn-link {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .btn-sec { background: #1e293b; color: var(--text); border-color: var(--border); }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
     .panel.open { display: block; }
-    input, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
-    button { background: #2563eb; border: 0; cursor: pointer; font-weight: 600; }
-    button.sec { background: #334155; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-    .file { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; padding: 12px; border-radius: 10px; margin-top: 8px; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    a.btn { background: #16a34a; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
-    small { color: #94a3b8; word-break: break-all; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .tab { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea { font-family: monospace; min-height: 170px; resize: vertical; direction: ltr; text-align: left; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toolbar input { margin: 0; flex: 1; min-width: 200px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 12px; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .status-bar { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .file-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .file-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .file-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-html { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-img { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-file { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .file-meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-all; }
+    .file-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .preview-box {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .preview-box iframe { width: 100%; height: 240px; border: 0; display: block; }
+    .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; display: block; border: 1px solid var(--border); }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal.open { display: flex; flex-direction: column; }
+    .modal-head {
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      flex: 1;
+      background: #fff;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+    }
+    .modal-body iframe { width: 100%; height: 100%; border: 0; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 13px;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="top">
-      <h2 style="margin:0">مستودع الملفات</h2>
-      <div class="actions">
-        <button class="sec" id="toggleAdmin">إدارة / Token</button>
-        <button id="refreshBtn">تحديث</button>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>مركز الملفات والأكواد</h1>
+        <p>معاينة صفحات HTML، نسخ الأكواد مباشرة، وإدارة الملفات</p>
+      </div>
+      <div class="btn-group">
+        <button class="btn-sec" id="toggleAdmin">لوحة التحكم</button>
+        <button class="btn-primary" id="refreshBtn">تحديث</button>
       </div>
     </div>
 
     <div class="panel" id="adminPanel">
-      <div class="row" style="margin:0 0 10px 0">
-        <input id="token" type="password" style="flex:1" placeholder="أدخل GitHub Token الخاص بك (يُحفظ على جهازك فقط)" />
-        <button id="saveToken">حفظ</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input id="tokenInput" type="password" style="margin:0; flex:1; min-width:200px;" placeholder="أدخل GitHub Token (يُحفظ على جهازك فقط)" />
+        <button class="btn-primary" id="saveTokenBtn">حفظ الرمز</button>
       </div>
-      <div class="row" style="margin:0">
+
+      <div class="tabs">
+        <button class="tab active" data-tab="tabHtml">إضافة / تعديل صفحة HTML</button>
+        <button class="tab" data-tab="tabFile">رفع / تعديل ملف عادي</button>
+      </div>
+
+      <div class="tab-content active" id="tabHtml">
+        <input id="htmlFileName" placeholder="اسم ملف HTML (مثال: page.html)" dir="ltr" />
+        <textarea id="htmlCodeInput" placeholder="اكتب أو الصق كود HTML هنا..."></textarea>
+        <div class="btn-group">
+          <button class="btn-success" id="saveHtmlBtn">حفظ صفحة HTML</button>
+          <button class="btn-sec" id="previewDraftBtn">معاينة الكود قبل الحفظ</button>
+          <button class="btn-sec" id="clearHtmlBtn">تفريغ</button>
+        </div>
+      </div>
+
+      <div class="tab-content" id="tabFile">
         <input type="file" id="fileInput" />
-        <input id="editName" placeholder="اسم الملف" />
-        <button id="uploadBtn">رفع / تعديل</button>
+        <input id="customFileName" placeholder="اسم الملف عند الحفظ" dir="ltr" />
+        <button class="btn-primary" id="uploadFileBtn">رفع / تحديث الملف</button>
       </div>
     </div>
 
-    <div id="status"></div>
-    <div id="list"></div>
+    <div class="toolbar">
+      <input id="searchInput" placeholder="ابحث عن اسم ملف أو صفحة..." />
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all">الكل</button>
+        <button class="pill" data-filter="html">صفحات HTML</button>
+        <button class="pill" data-filter="other">ملفات وصور</button>
+      </div>
+    </div>
+
+    <div class="status-bar" id="statusBar">جاري التحميل...</div>
+    <div id="fileList"></div>
   </div>
 
+  <div class="modal" id="previewModal">
+    <div class="modal-head">
+      <strong id="modalTitle">معاينة الصفحة</strong>
+      <div class="btn-group">
+        <button class="btn-success" id="modalCopyBtn">نسخ محتوى HTML</button>
+        <button class="btn-danger" id="closeModalBtn">إغلاق</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="modalFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
-    const REPO_CFG = {
+    const REPO = {
       owner: "kdkdkdaliid-sudo",
       repo: "alii",
       branch: "main",
@@ -56,75 +258,50 @@
     const TOKEN_KEY = "gh_admin_token_v1";
     const $ = (id) => document.getElementById(id);
 
-    $("token").value = localStorage.getItem(TOKEN_KEY) || "";
+    let allFiles = [];
+    let htmlCache = {};
+    let currentFilter = "all";
+    let modalCurrentCode = "";
 
-    $("toggleAdmin").onclick = () => $("adminPanel").classList.toggle("open");
-
-    $("saveToken").onclick = () => {
-      const t = $("token").value.trim();
-      if (t) localStorage.setItem(TOKEN_KEY, t);
-      else localStorage.removeItem(TOKEN_KEY);
-      $("status").textContent = "تم حفظ الرمز محلياً على جهازك.";
-    };
-
-    $("fileInput").onchange = () => {
-      const f = $("fileInput").files[0];
-      if (f) $("editName").value = f.name;
-    };
-
-    function directUrl(name) {
-      return `https://raw.githubusercontent.com/${REPO_CFG.owner}/${REPO_CFG.repo}/${REPO_CFG.branch}/${REPO_CFG.folder}/${encodeURIComponent(name)}`;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.style.display = "none", 2600);
     }
 
-    async function loadFiles() {
-      $("status").textContent = "جاري جلب الملفات...";
-      const api = `https://api.github.com/repos/${REPO_CFG.owner}/${REPO_CFG.repo}/contents/${REPO_CFG.folder}?ref=${REPO_CFG.branch}`;
-      const res = await fetch(api);
-      const list = $("list");
-      list.innerHTML = "";
-
-      if (res.status === 404) {
-        $("status").textContent = "لا توجد ملفات بعد.";
-        return;
-      }
-      if (!res.ok) {
-        $("status").textContent = "تعذر جلب القائمة.";
-        return;
-      }
-
-      const items = await res.json();
-      const files = items.filter(x => x.type === "file");
-      $("status").textContent = `عدد الملفات: ${files.length}`;
-
-      files.forEach(item => {
-        const url = directUrl(item.name);
-        const div = document.createElement("div");
-        div.className = "file";
-        div.innerHTML = `
-          <div>
-            <strong>${item.name}</strong><br />
-            <small>${url}</small>
-          </div>
-          <div class="actions">
-            <button class="sec copy-btn">نسخ الرابط</button>
-            <a class="btn" href="${url}" download="${item.name}">تنزيل</a>
-            <button class="sec edit-btn">تعديل</button>
-          </div>
-        `;
-        div.querySelector(".copy-btn").onclick = async () => {
-          await navigator.clipboard.writeText(url);
-          $("status").textContent = `تم نسخ رابط: ${item.name}`;
-        };
-        div.querySelector(".edit-btn").onclick = () => {
-          $("adminPanel").classList.add("open");
-          $("editName").value = item.name;
-          $("fileInput").click();
-        };
-        list.appendChild(div);
-      });
+    function getToken() {
+      return (localStorage.getItem(TOKEN_KEY) || $("tokenInput").value).trim();
     }
 
-    function toBase64(file) {
+    function isHtml(name) {
+      return /\.(html|htm)$/i.test(name);
+    }
+
+    function isImage(name) {
+      return /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(name);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function rawUrl(name) {
+      return `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/${REPO.folder}/${encodeURIComponent(name)}`;
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onload = () => resolve(r.result.split(",")[1]);
@@ -133,25 +310,242 @@
       });
     }
 
-    $("uploadBtn").onclick = async () => {
-      const token = (localStorage.getItem(TOKEN_KEY) || $("token").value).trim();
-      const file = $("fileInput").files[0];
-      const name = ($("editName").value.trim() || (file && file.name));
-      if (!token) return alert("أدخل GitHub Token أولاً");
-      if (!file || !name) return alert("اختر ملفاً أولاً");
+    function copyTextSafe(text, successMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
 
-      $("status").textContent = "جاري الرفع...";
-      const path = `${REPO_CFG.folder}/${name}`;
-      const api = `https://api.github.com/repos/${REPO_CFG.owner}/${REPO_CFG.repo}/contents/${path}`;
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        alert("تعذر النسخ التلقائي، افتح المعاينة وانسخ يدوياً.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    $("tokenInput").value = localStorage.getItem(TOKEN_KEY) || "";
+    $("toggleAdmin").onclick = () => $("adminPanel").classList.toggle("open");
+
+    $("saveTokenBtn").onclick = () => {
+      const val = $("tokenInput").value.trim();
+      if (val) localStorage.setItem(TOKEN_KEY, val);
+      else localStorage.removeItem(TOKEN_KEY);
+      showToast("تم تحديث حالة الرمز محلياً");
+      renderFiles();
+    };
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab, .tab-content").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    document.querySelectorAll(".pill").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".pill").forEach(el => el.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderFiles();
+      };
+    });
+
+    $("searchInput").oninput = renderFiles;
+
+    $("fileInput").onchange = () => {
+      const f = $("fileInput").files[0];
+      if (f) $("customFileName").value = f.name;
+    };
+
+    function openPreview(title, code) {
+      $("modalTitle").textContent = title;
+      modalCurrentCode = code;
+      $("modalFrame").srcdoc = code;
+      $("previewModal").classList.add("open");
+    }
+
+    $("closeModalBtn").onclick = () => {
+      $("previewModal").classList.remove("open");
+      $("modalFrame").srcdoc = "";
+    };
+
+    $("modalCopyBtn").onclick = () => copyTextSafe(modalCurrentCode, "تم نسخ محتوى HTML بالكامل");
+
+    $("previewDraftBtn").onclick = () => {
+      const code = $("htmlCodeInput").value;
+      if (!code.trim()) return alert("اكتب كود HTML أولاً");
+      openPreview($("htmlFileName").value || "معاينة مسودة HTML", code);
+    };
+
+    $("clearHtmlBtn").onclick = () => {
+      $("htmlFileName").value = "";
+      $("htmlCodeInput").value = "";
+    };
+
+    async function fetchHtmlContent(name) {
+      if (htmlCache[name] !== undefined) return htmlCache[name];
+      const res = await fetch(`${rawUrl(name)}?t=${Date.now()}`);
+      if (!res.ok) throw new Error("فشل جلب محتوى الملف");
+      const text = await res.text();
+      htmlCache[name] = text;
+      return text;
+    }
+
+    async function loadFiles() {
+      $("statusBar").textContent = "جاري جلب الملفات من المستودع...";
+      try {
+        const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.folder}?ref=${REPO.branch}&t=${Date.now()}`;
+        const res = await fetch(api);
+        if (res.status === 404) {
+          allFiles = [];
+          $("statusBar").textContent = "لا توجد ملفات مرفوعة حالياً.";
+          $("fileList").innerHTML = "";
+          return;
+        }
+        if (!res.ok) throw new Error("تعذر الاتصال بـ GitHub");
+        const data = await res.json();
+        allFiles = data.filter(item => item.type === "file");
+
+        await Promise.all(
+          allFiles.filter(f => isHtml(f.name)).map(f => fetchHtmlContent(f.name).catch(() => ""))
+        );
+
+        renderFiles();
+      } catch (err) {
+        $("statusBar").textContent = "حدث خطأ أثناء تحميل القائمة.";
+      }
+    }
+
+    function renderFiles() {
+      const query = $("searchInput").value.trim().toLowerCase();
+      const isAdmin = Boolean(getToken());
+      const filtered = allFiles.filter(f => {
+        const matchText = f.name.toLowerCase().includes(query);
+        if (!matchText) return false;
+        if (currentFilter === "html") return isHtml(f.name);
+        if (currentFilter === "other") return !isHtml(f.name);
+        return true;
+      });
+
+      $("statusBar").textContent = `العناصر المعروضة: ${filtered.length} من أصل ${allFiles.length}`;
+      const list = $("fileList");
+      list.innerHTML = "";
+
+      filtered.forEach(item => {
+        const htmlType = isHtml(item.name);
+        const imgType = isImage(item.name);
+        const url = rawUrl(item.name);
+
+        const card = document.createElement("div");
+        card.className = "file-card";
+
+        const badgeClass = htmlType ? "badge-html" : (imgType ? "badge-img" : "badge-file");
+        const badgeLabel = htmlType ? "HTML" : (imgType ? "صورة" : "ملف");
+
+        card.innerHTML = `
+          <div class="file-top">
+            <div>
+              <div class="file-title">
+                <span class="badge ${badgeClass}">${badgeLabel}</span>
+                <strong>${item.name}</strong>
+                <span style="font-size:12px; color:var(--muted)">(${formatSize(item.size)})</span>
+              </div>
+              <div class="file-meta">${url}</div>
+            </div>
+          </div>
+          ${htmlType ? `<div class="preview-box"><iframe sandbox="allow-scripts" loading="lazy"></iframe></div>` : ""}
+          ${imgType ? `<img class="preview-img" src="${url}" alt="${item.name}" loading="lazy" />` : ""}
+          <div class="file-actions">
+            ${htmlType ? `
+              <button class="btn-success copy-content-btn">نسخ المحتوى (HTML)</button>
+              <button class="btn-primary full-preview-btn">معاينة كاملة</button>
+            ` : `
+              <a class="btn-link btn-success" href="${url}" download="${item.name}">تنزيل</a>
+            `}
+            <button class="btn-sec copy-url-btn">نسخ الرابط</button>
+            ${isAdmin ? `
+              <button class="btn-warning edit-item-btn">تعديل</button>
+              <button class="btn-danger delete-item-btn">حذف</button>
+            ` : ""}
+          </div>
+        `;
+
+        if (htmlType) {
+          const code = htmlCache[item.name] || "";
+          card.querySelector("iframe").srcdoc = code;
+
+          card.querySelector(".copy-content-btn").onclick = async () => {
+            try {
+              const latest = await fetchHtmlContent(item.name);
+              copyTextSafe(latest, `تم نسخ محتوى ${item.name} إلى الحافظة`);
+            } catch {
+              showToast("تعذر نسخ المحتوى");
+            }
+          };
+
+          card.querySelector(".full-preview-btn").onclick = async () => {
+            const latest = await fetchHtmlContent(item.name);
+            openPreview(item.name, latest);
+          };
+        }
+
+        card.querySelector(".copy-url-btn").onclick = () => {
+          copyTextSafe(url, `تم نسخ رابط: ${item.name}`);
+        };
+
+        if (isAdmin) {
+          card.querySelector(".edit-item-btn").onclick = async () => {
+            $("adminPanel").classList.add("open");
+            if (htmlType) {
+              document.querySelector('[data-tab="tabHtml"]').click();
+              $("htmlFileName").value = item.name;
+              $("htmlCodeInput").value = await fetchHtmlContent(item.name);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              showToast("تم تحميل الكود للتعديل");
+            } else {
+              document.querySelector('[data-tab="tabFile"]').click();
+              $("customFileName").value = item.name;
+              $("fileInput").click();
+            }
+          };
+
+          card.querySelector(".delete-item-btn").onclick = () => deleteFile(item);
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    async function putToGitHub(fileName, base64Content, commitMsg) {
+      const token = getToken();
+      if (!token) {
+        $("adminPanel").classList.add("open");
+        alert("أدخل GitHub Token في لوحة التحكم أولاً");
+        return false;
+      }
+
+      const path = `${REPO.folder}/${fileName}`;
+      const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
 
       let sha;
-      const check = await fetch(`${api}?ref=${REPO_CFG.branch}`);
+      const check = await fetch(`${api}?ref=${REPO.branch}&t=${Date.now()}`);
       if (check.ok) {
         const existing = await check.json();
         sha = existing.sha;
       }
 
-      const content = await toBase64(file);
       const res = await fetch(api, {
         method: "PUT",
         headers: {
@@ -159,23 +553,91 @@
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: sha ? `Update ${name}` : `Add ${name}`,
-          content,
-          branch: REPO_CFG.branch,
+          message: commitMsg,
+          content: base64Content,
+          branch: REPO.branch,
           ...(sha ? { sha } : {})
         })
       });
 
       if (!res.ok) {
-        $("status").textContent = "فشل الرفع — تحقق من صلاحيات Token.";
+        const err = await res.json().catch(() => ({}));
+        alert(`فشلت العملية (${res.status}): ${err.message || "تحقق من Token"}`);
+        return false;
+      }
+      return true;
+    }
+
+    $("saveHtmlBtn").onclick = async () => {
+      let name = $("htmlFileName").value.trim();
+      const code = $("htmlCodeInput").value;
+      if (!name) return alert("اكتب اسم ملف HTML (مثال: index2.html)");
+      if (!isHtml(name)) name += ".html";
+      if (!code.trim()) return alert("الكود فارغ!");
+
+      $("statusBar").textContent = `جاري حفظ ${name}...`;
+      const ok = await putToGitHub(name, utf8ToBase64(code), `Save HTML ${name}`);
+      if (ok) {
+        htmlCache[name] = code;
+        showToast(`تم حفظ ${name} بنجاح`);
+        await loadFiles();
+      }
+    };
+
+    $("uploadFileBtn").onclick = async () => {
+      const file = $("fileInput").files[0];
+      const name = ($("customFileName").value.trim() || (file && file.name));
+      if (!file || !name) return alert("اختر ملفاً أولاً");
+
+      $("statusBar").textContent = `جاري رفع ${name}...`;
+      const b64 = await fileToBase64(file);
+      const ok = await putToGitHub(name, b64, `Upload ${name}`);
+      if (ok) {
+        delete htmlCache[name];
+        $("fileInput").value = "";
+        showToast(`تم رفع ${name} بنجاح`);
+        await loadFiles();
+      }
+    };
+
+    async function deleteFile(item) {
+      if (!confirm(`هل أنت متأكد من حذف "${item.name}" نهائياً؟`)) return;
+      const token = getToken();
+      if (!token) return alert("أدخل GitHub Token أولاً");
+
+      $("statusBar").textContent = `جاري حذف ${item.name}...`;
+      const path = `${REPO.folder}/${item.name}`;
+      const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
+
+      const res = await fetch(api, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Delete ${item.name}`,
+          sha: item.sha,
+          branch: REPO.branch
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(`فشل الحذف (${res.status}): ${err.message || "تحقق من الصلاحيات"}`);
         return;
       }
-      $("status").textContent = `تم حفظ ${name} بنجاح.`;
-      $("fileInput").value = "";
+
+      delete htmlCache[item.name];
+      showToast(`تم حذف ${item.name}`);
+      await loadFiles();
+    }
+
+    $("refreshBtn").onclick = () => {
+      htmlCache = {};
       loadFiles();
     };
 
-    $("refreshBtn").onclick = loadFiles;
     loadFiles();
   </script>
 </body>

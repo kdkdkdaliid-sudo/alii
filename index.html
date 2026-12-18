@@ -10,7 +10,6 @@
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .panel { display: none; background: #0f172a; padding: 14px; border-radius: 12px; margin: 12px 0; border: 1px solid #334155; }
     .panel.open { display: block; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
     input, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
     button { background: #2563eb; border: 0; cursor: pointer; font-weight: 600; }
     button.sec { background: #334155; }
@@ -26,28 +25,21 @@
     <div class="top">
       <h2 style="margin:0">مستودع الملفات</h2>
       <div class="actions">
-        <button class="sec" id="toggleCfg">الإعدادات</button>
+        <button class="sec" id="toggleAdmin">إدارة / Token</button>
         <button id="refreshBtn">تحديث</button>
       </div>
     </div>
 
-    <div class="panel" id="cfgPanel">
-      <div class="grid">
-        <input id="owner" placeholder="Owner" />
-        <input id="repo" placeholder="Repo" />
-        <input id="branch" placeholder="Branch" />
-        <input id="folder" placeholder="Folder" />
+    <div class="panel" id="adminPanel">
+      <div class="row" style="margin:0 0 10px 0">
+        <input id="token" type="password" style="flex:1" placeholder="أدخل GitHub Token الخاص بك (يُحفظ على جهازك فقط)" />
+        <button id="saveToken">حفظ</button>
       </div>
       <div class="row" style="margin:0">
-        <input id="token" type="password" style="flex:1" placeholder="GitHub Token (يُحفظ محلياً فقط)" />
-        <button id="saveCfg">حفظ</button>
+        <input type="file" id="fileInput" />
+        <input id="editName" placeholder="اسم الملف" />
+        <button id="uploadBtn">رفع / تعديل</button>
       </div>
-    </div>
-
-    <div class="row">
-      <input type="file" id="fileInput" />
-      <input id="editName" placeholder="اسم الملف" />
-      <button id="uploadBtn">رفع / تعديل</button>
     </div>
 
     <div id="status"></div>
@@ -55,41 +47,24 @@
   </div>
 
   <script>
-    const DEFAULTS = {
+    const REPO_CFG = {
       owner: "kdkdkdaliid-sudo",
       repo: "alii",
       branch: "main",
       folder: "files"
     };
-    const cfgKey = "gh_file_hub_cfg";
+    const TOKEN_KEY = "gh_admin_token_v1";
     const $ = (id) => document.getElementById(id);
 
-    function loadCfg() {
-      const saved = JSON.parse(localStorage.getItem(cfgKey) || "{}");
-      $("owner").value = saved.owner || DEFAULTS.owner;
-      $("repo").value = saved.repo || DEFAULTS.repo;
-      $("branch").value = saved.branch || DEFAULTS.branch;
-      $("folder").value = saved.folder || DEFAULTS.folder;
-      $("token").value = saved.token || "";
-    }
+    $("token").value = localStorage.getItem(TOKEN_KEY) || "";
 
-    function getCfg() {
-      return {
-        owner: ($("owner").value.trim() || DEFAULTS.owner),
-        repo: ($("repo").value.trim() || DEFAULTS.repo),
-        branch: ($("branch").value.trim() || DEFAULTS.branch),
-        folder: ($("folder").value.trim() || DEFAULTS.folder).replace(/^\/+|\/+$/g, ""),
-        token: $("token").value.trim()
-      };
-    }
+    $("toggleAdmin").onclick = () => $("adminPanel").classList.toggle("open");
 
-    $("toggleCfg").onclick = () => $("cfgPanel").classList.toggle("open");
-
-    $("saveCfg").onclick = () => {
-      localStorage.setItem(cfgKey, JSON.stringify(getCfg()));
-      $("cfgPanel").classList.remove("open");
-      $("status").textContent = "تم حفظ الإعدادات.";
-      loadFiles();
+    $("saveToken").onclick = () => {
+      const t = $("token").value.trim();
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      else localStorage.removeItem(TOKEN_KEY);
+      $("status").textContent = "تم حفظ الرمز محلياً على جهازك.";
     };
 
     $("fileInput").onchange = () => {
@@ -97,24 +72,23 @@
       if (f) $("editName").value = f.name;
     };
 
-    function directUrl(cfg, name) {
-      return `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch}/${cfg.folder}/${encodeURIComponent(name)}`;
+    function directUrl(name) {
+      return `https://raw.githubusercontent.com/${REPO_CFG.owner}/${REPO_CFG.repo}/${REPO_CFG.branch}/${REPO_CFG.folder}/${encodeURIComponent(name)}`;
     }
 
     async function loadFiles() {
-      const cfg = getCfg();
       $("status").textContent = "جاري جلب الملفات...";
-      const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${cfg.branch}`;
+      const api = `https://api.github.com/repos/${REPO_CFG.owner}/${REPO_CFG.repo}/contents/${REPO_CFG.folder}?ref=${REPO_CFG.branch}`;
       const res = await fetch(api);
       const list = $("list");
       list.innerHTML = "";
 
       if (res.status === 404) {
-        $("status").textContent = "المجلد فارغ — ارفع أول ملف.";
+        $("status").textContent = "لا توجد ملفات بعد.";
         return;
       }
       if (!res.ok) {
-        $("status").textContent = "تعذر القراءة من GitHub.";
+        $("status").textContent = "تعذر جلب القائمة.";
         return;
       }
 
@@ -123,7 +97,7 @@
       $("status").textContent = `عدد الملفات: ${files.length}`;
 
       files.forEach(item => {
-        const url = directUrl(cfg, item.name);
+        const url = directUrl(item.name);
         const div = document.createElement("div");
         div.className = "file";
         div.innerHTML = `
@@ -142,6 +116,7 @@
           $("status").textContent = `تم نسخ رابط: ${item.name}`;
         };
         div.querySelector(".edit-btn").onclick = () => {
+          $("adminPanel").classList.add("open");
           $("editName").value = item.name;
           $("fileInput").click();
         };
@@ -159,21 +134,18 @@
     }
 
     $("uploadBtn").onclick = async () => {
-      const cfg = getCfg();
+      const token = (localStorage.getItem(TOKEN_KEY) || $("token").value).trim();
       const file = $("fileInput").files[0];
       const name = ($("editName").value.trim() || (file && file.name));
-      if (!cfg.token) {
-        $("cfgPanel").classList.add("open");
-        return alert("أدخل GitHub Token من الإعدادات أولاً");
-      }
+      if (!token) return alert("أدخل GitHub Token أولاً");
       if (!file || !name) return alert("اختر ملفاً أولاً");
 
       $("status").textContent = "جاري الرفع...";
-      const path = `${cfg.folder}/${name}`;
-      const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
+      const path = `${REPO_CFG.folder}/${name}`;
+      const api = `https://api.github.com/repos/${REPO_CFG.owner}/${REPO_CFG.repo}/contents/${path}`;
 
       let sha;
-      const check = await fetch(`${api}?ref=${cfg.branch}`);
+      const check = await fetch(`${api}?ref=${REPO_CFG.branch}`);
       if (check.ok) {
         const existing = await check.json();
         sha = existing.sha;
@@ -183,13 +155,13 @@
       const res = await fetch(api, {
         method: "PUT",
         headers: {
-          "Authorization": `Bearer ${cfg.token}`,
+          "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
           message: sha ? `Update ${name}` : `Add ${name}`,
           content,
-          branch: cfg.branch,
+          branch: REPO_CFG.branch,
           ...(sha ? { sha } : {})
         })
       });
@@ -204,7 +176,6 @@
     };
 
     $("refreshBtn").onclick = loadFiles;
-    loadCfg();
     loadFiles();
   </script>
 </body>

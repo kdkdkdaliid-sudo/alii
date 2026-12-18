@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>إدارة ملفات GitHub</title>
+  <title>مستودع الملفات</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
     .box { max-width: 820px; margin: auto; background: #1e293b; padding: 20px; border-radius: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .panel { display: none; background: #0f172a; padding: 14px; border-radius: 12px; margin: 12px 0; border: 1px solid #334155; }
+    .panel.open { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
     input, button { padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
     button { background: #2563eb; border: 0; cursor: pointer; font-weight: 600; }
     button.sec { background: #334155; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
     .file { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0f172a; padding: 12px; border-radius: 10px; margin-top: 8px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     a.btn { background: #16a34a; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
@@ -20,25 +23,31 @@
 </head>
 <body>
   <div class="box">
-    <h2>مستودع الملفات (GitHub)</h2>
-
-    <div class="grid">
-      <input id="owner" placeholder="اسم المستخدم (Owner)" />
-      <input id="repo" placeholder="اسم المستودع (Repo)" />
-      <input id="branch" value="main" placeholder="الفرع (main)" />
-      <input id="folder" value="files" placeholder="المجلد (files)" />
+    <div class="top">
+      <h2 style="margin:0">مستودع الملفات</h2>
+      <div class="actions">
+        <button class="sec" id="toggleCfg">الإعدادات</button>
+        <button id="refreshBtn">تحديث</button>
+      </div>
     </div>
 
-    <div class="row">
-      <input id="token" type="password" style="flex:1" placeholder="GitHub Token (للإضافة والتعديل فقط - يُحفظ محلياً)" />
-      <button class="sec" id="saveCfg">حفظ الإعدادات</button>
-      <button id="refreshBtn">تحديث القائمة</button>
+    <div class="panel" id="cfgPanel">
+      <div class="grid">
+        <input id="owner" placeholder="Owner" />
+        <input id="repo" placeholder="Repo" />
+        <input id="branch" placeholder="Branch" />
+        <input id="folder" placeholder="Folder" />
+      </div>
+      <div class="row" style="margin:0">
+        <input id="token" type="password" style="flex:1" placeholder="GitHub Token (يُحفظ محلياً فقط)" />
+        <button id="saveCfg">حفظ</button>
+      </div>
     </div>
 
     <div class="row">
       <input type="file" id="fileInput" />
-      <input id="editName" placeholder="اسم الملف عند الإضافة/التعديل" />
-      <button id="uploadBtn">رفع / تعديل الملف</button>
+      <input id="editName" placeholder="اسم الملف" />
+      <button id="uploadBtn">رفع / تعديل</button>
     </div>
 
     <div id="status"></div>
@@ -46,31 +55,40 @@
   </div>
 
   <script>
-    const $ = (id) => document.getElementById(id);
+    const DEFAULTS = {
+      owner: "kdkdkdaliid-sudo",
+      repo: "alii",
+      branch: "main",
+      folder: "files"
+    };
     const cfgKey = "gh_file_hub_cfg";
+    const $ = (id) => document.getElementById(id);
 
     function loadCfg() {
       const saved = JSON.parse(localStorage.getItem(cfgKey) || "{}");
-      if (saved.owner) $("owner").value = saved.owner;
-      if (saved.repo) $("repo").value = saved.repo;
-      if (saved.branch) $("branch").value = saved.branch;
-      if (saved.folder) $("folder").value = saved.folder;
-      if (saved.token) $("token").value = saved.token;
+      $("owner").value = saved.owner || DEFAULTS.owner;
+      $("repo").value = saved.repo || DEFAULTS.repo;
+      $("branch").value = saved.branch || DEFAULTS.branch;
+      $("folder").value = saved.folder || DEFAULTS.folder;
+      $("token").value = saved.token || "";
     }
 
     function getCfg() {
       return {
-        owner: $("owner").value.trim(),
-        repo: $("repo").value.trim(),
-        branch: ($("branch").value.trim() || "main"),
-        folder: ($("folder").value.trim() || "files").replace(/^\/+|\/+$/g, ""),
+        owner: ($("owner").value.trim() || DEFAULTS.owner),
+        repo: ($("repo").value.trim() || DEFAULTS.repo),
+        branch: ($("branch").value.trim() || DEFAULTS.branch),
+        folder: ($("folder").value.trim() || DEFAULTS.folder).replace(/^\/+|\/+$/g, ""),
         token: $("token").value.trim()
       };
     }
 
+    $("toggleCfg").onclick = () => $("cfgPanel").classList.toggle("open");
+
     $("saveCfg").onclick = () => {
       localStorage.setItem(cfgKey, JSON.stringify(getCfg()));
-      $("status").textContent = "تم حفظ الإعدادات محلياً.";
+      $("cfgPanel").classList.remove("open");
+      $("status").textContent = "تم حفظ الإعدادات.";
       loadFiles();
     };
 
@@ -85,7 +103,6 @@
 
     async function loadFiles() {
       const cfg = getCfg();
-      if (!cfg.owner || !cfg.repo) return;
       $("status").textContent = "جاري جلب الملفات...";
       const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder}?ref=${cfg.branch}`;
       const res = await fetch(api);
@@ -93,18 +110,19 @@
       list.innerHTML = "";
 
       if (res.status === 404) {
-        $("status").textContent = "المجلد فارغ أو غير موجود بعد — ارفع أول ملف.";
+        $("status").textContent = "المجلد فارغ — ارفع أول ملف.";
         return;
       }
       if (!res.ok) {
-        $("status").textContent = "تعذر القراءة من GitHub (تأكد أن المستودع عام).";
+        $("status").textContent = "تعذر القراءة من GitHub.";
         return;
       }
 
       const items = await res.json();
-      $("status").textContent = `عدد الملفات: ${items.length}`;
+      const files = items.filter(x => x.type === "file");
+      $("status").textContent = `عدد الملفات: ${files.length}`;
 
-      items.filter(x => x.type === "file").forEach(item => {
+      files.forEach(item => {
         const url = directUrl(cfg, item.name);
         const div = document.createElement("div");
         div.className = "file";
@@ -144,10 +162,13 @@
       const cfg = getCfg();
       const file = $("fileInput").files[0];
       const name = ($("editName").value.trim() || (file && file.name));
-      if (!cfg.owner || !cfg.repo || !cfg.token) return alert("أدخل Owner و Repo و Token أولاً");
+      if (!cfg.token) {
+        $("cfgPanel").classList.add("open");
+        return alert("أدخل GitHub Token من الإعدادات أولاً");
+      }
       if (!file || !name) return alert("اختر ملفاً أولاً");
 
-      $("status").textContent = "جاري الرفع/التعديل...";
+      $("status").textContent = "جاري الرفع...";
       const path = `${cfg.folder}/${name}`;
       const api = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`;
 
@@ -174,7 +195,7 @@
       });
 
       if (!res.ok) {
-        $("status").textContent = "فشل الرفع — تحقق من صلاحيات Token (Contents: Read and write).";
+        $("status").textContent = "فشل الرفع — تحقق من صلاحيات Token.";
         return;
       }
       $("status").textContent = `تم حفظ ${name} بنجاح.`;

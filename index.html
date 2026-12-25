@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رفع APK (500 MB) إلى GitHub Releases</title>
+  <title>رفع APK (500 MB) إلى GitHub مع شريط متابعة</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -27,22 +27,83 @@
       padding: 20px;
     }
     .wrap {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 22px;
     }
+    /* الشريط العلوي المتكامل */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 18, 32, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+    .pill.ok { background: #052e16; border-color: #16a34a; color: #4ade80; }
+    .pill.err { background: #450a0a; border-color: #dc2626; color: #fca5a5; }
+    .pill.run { background: #172554; border-color: #3b82f6; color: #93c5fd; }
+    .bar-stats {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      width: auto;
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #334155;
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .mini-btn.danger { background: #991b1b; }
+    .mini-btn.success { background: #166534; }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
     h1 { margin: 0 0 6px; font-size: 20px; }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    p.sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    input, textarea, button {
+    input, button.main-btn {
       width: 100%;
       border-radius: 9px;
       border: 1px solid var(--border);
@@ -59,39 +120,30 @@
       flex-wrap: wrap;
       margin-top: 14px;
     }
-    button {
+    button.main-btn {
       flex: 1;
-      min-width: 170px;
+      min-width: 165px;
       background: var(--accent);
       border: none;
       font-weight: 700;
       cursor: pointer;
     }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: #334155; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.main-btn:hover { background: var(--accent-hover); }
+    button.main-btn.secondary { background: #334155; }
+    button.main-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .progress-wrap {
-      margin-top: 16px;
       background: var(--input);
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      height: 14px;
+      height: 13px;
     }
     .progress-bar {
       height: 100%;
       width: 0%;
       background: var(--ok);
       transition: width 0.2s ease;
-    }
-    .meta {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
     }
     .log {
       margin-top: 14px;
@@ -102,7 +154,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       line-height: 1.6;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
       white-space: pre-wrap;
     }
@@ -123,29 +175,49 @@
 </head>
 <body>
   <div class="wrap">
+    <!-- شريط المتابعة والتحكم -->
+    <div class="top-bar">
+      <div class="bar-row">
+        <span id="statusPill" class="pill">جاهز</span>
+        <div class="bar-stats">
+          <span id="pctText">0%</span>
+          <span id="sizeText">0 / 500 MB</span>
+          <span id="speedText">0.0 MB/s</span>
+          <span id="etaText">المتبقي: --</span>
+        </div>
+        <div class="bar-actions">
+          <button id="cancelBtn" class="mini-btn danger" type="button" disabled>إلغاء</button>
+          <button id="copyBtn" class="mini-btn success" type="button" disabled>نسخ الرابط</button>
+          <button id="openBtn" class="mini-btn" type="button" disabled>فتح التحميل</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </div>
+
     <h1>رفع ملف APK (حد 500 MB) إلى GitHub Releases</h1>
     <p class="sub">
-      الحد الأقصى: <b>524,288,000 بايت (500 MB)</b>. يتم إنشاء Release ثم رفع ملف <code>.apk</code> كأصل (Asset) عبر GitHub API.
-      ملاحظة: يفضّل استخدام Fine-grained PAT بصلاحية <b>Contents: Read and write</b> على المستودع المستهدف.
+      الحد الأقصى: <b>524,288,000 بايت (500 MB)</b>. يستخدم <code>XMLHttpRequest</code> لرفع الأصل إلى Release مع إمكانية الإلغاء ونسخ رابط التحميل مباشرة من الشريط.
     </p>
 
     <div class="grid">
       <div>
-        <label for="owner">اسم الحساب / المالك (Owner)</label>
-        <input id="owner" type="text" value="kdkdkdaliid-sudo" placeholder="kdkdkdaliid-sudo" />
+        <label for="owner">المالك (Owner)</label>
+        <input id="owner" type="text" value="kdkdkdaliid-sudo" />
       </div>
       <div>
-        <label for="repo">اسم المستودع (Repo)</label>
-        <input id="repo" type="text" value="alii" placeholder="alii" />
+        <label for="repo">المستودع (Repo)</label>
+        <input id="repo" type="text" value="alii" />
       </div>
       <div>
-        <label for="tag">وسم الإصدار (Tag)</label>
-        <input id="tag" type="text" value="v1.0.0" placeholder="v1.0.0" />
+        <label for="tag">الوسم (Tag)</label>
+        <input id="tag" type="text" value="v1.0.0" />
       </div>
     </div>
 
     <div class="row">
-      <label for="token">GitHub Token (يُحفظ محليًا في المتصفح فقط)</label>
+      <label for="token">GitHub Token (محلي في المتصفح)</label>
       <input id="token" type="password" placeholder="ghp_... أو github_pat_..." autocomplete="off" />
     </div>
 
@@ -155,17 +227,9 @@
     </div>
 
     <div class="actions">
-      <button id="uploadBtn" type="button">بدء الرفع إلى GitHub Release</button>
-      <button id="saveBtn" class="secondary" type="button">حفظ الإعدادات</button>
-      <button id="clearBtn" class="secondary" type="button">مسح التوكن</button>
-    </div>
-
-    <div class="progress-wrap">
-      <div id="progressBar" class="progress-bar"></div>
-    </div>
-    <div class="meta">
-      <span id="statusText">جاهز</span>
-      <span id="sizeText">0 / 0 MB</span>
+      <button id="uploadBtn" class="main-btn" type="button">بدء الرفع</button>
+      <button id="saveBtn" class="main-btn secondary" type="button">حفظ الإعدادات</button>
+      <button id="clearBtn" class="main-btn secondary" type="button">مسح التوكن</button>
     </div>
 
     <div id="downloadBox" class="link-box"></div>
@@ -173,8 +237,8 @@
   </div>
 
   <script>
-    const MAX_APK_BYTES = 500 * 1024 * 1024; // 524,288,000 بايت (500 MB)
-    const STORAGE_KEY = "gh_apk_uploader_cfg_v1";
+    const MAX_APK_BYTES = 500 * 1024 * 1024; // 524,288,000 بايت
+    const STORAGE_KEY = "gh_apk_uploader_bar_v1";
 
     const $ = (id) => document.getElementById(id);
     const ownerEl = $("owner");
@@ -185,19 +249,40 @@
     const uploadBtn = $("uploadBtn");
     const saveBtn = $("saveBtn");
     const clearBtn = $("clearBtn");
-    const progressBar = $("progressBar");
-    const statusText = $("statusText");
+    const cancelBtn = $("cancelBtn");
+    const copyBtn = $("copyBtn");
+    const openBtn = $("openBtn");
+    const statusPill = $("statusPill");
+    const pctText = $("pctText");
     const sizeText = $("sizeText");
+    const speedText = $("speedText");
+    const etaText = $("etaText");
+    const progressBar = $("progressBar");
     const logEl = $("log");
     const downloadBox = $("downloadBox");
 
+    let activeXhr = null;
+    let lastDownloadUrl = "";
+
+    function setStatus(label, type = "") {
+      statusPill.textContent = label;
+      statusPill.className = "pill" + (type ? ` ${type}` : "");
+    }
+
     function log(msg, cls = "") {
       const time = new Date().toLocaleTimeString("ar-IQ");
-      const span = document.createElement("div");
-      if (cls) span.className = cls;
-      span.textContent = `[${time}] ${msg}`;
-      logEl.appendChild(span);
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = `[${time}] ${msg}`;
+      logEl.appendChild(div);
       logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function formatEta(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return "المتبقي: --";
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `المتبقي: ${m}د ${s}ث`;
     }
 
     function loadCfg() {
@@ -220,30 +305,62 @@
         tag: tagEl.value.trim(),
         token: tokenEl.value.trim()
       }));
-      log("تم حفظ الإعدادات في localStorage.", "ok");
+      log("تم حفظ الإعدادات.", "ok");
     });
 
     clearBtn.addEventListener("click", () => {
       tokenEl.value = "";
       localStorage.removeItem(STORAGE_KEY);
-      log("تم مسح التوكن المحفوظ.", "warn");
+      log("تم مسح التوكن.", "warn");
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastDownloadUrl) return;
+      try {
+        await navigator.clipboard.writeText(lastDownloadUrl);
+        log("تم نسخ رابط التحميل.", "ok");
+      } catch (_) {
+        log("تعذر النسخ التلقائي؛ انسخ الرابط من الصندوق.", "warn");
+      }
+    });
+
+    openBtn.addEventListener("click", () => {
+      if (lastDownloadUrl) window.open(lastDownloadUrl, "_blank", "noopener");
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      if (activeXhr) {
+        activeXhr.abort();
+        activeXhr = null;
+      }
     });
 
     fileEl.addEventListener("change", () => {
       const f = fileEl.files && fileEl.files[0];
+      lastDownloadUrl = "";
+      copyBtn.disabled = true;
+      openBtn.disabled = true;
       downloadBox.style.display = "none";
       progressBar.style.width = "0%";
+      pctText.textContent = "0%";
+      speedText.textContent = "0.0 MB/s";
+      etaText.textContent = "المتبقي: --";
+
       if (!f) {
-        sizeText.textContent = "0 / 0 MB";
+        sizeText.textContent = "0 / 500 MB";
+        setStatus("جاهز");
         return;
       }
       const mb = (f.size / (1024 * 1024)).toFixed(2);
       sizeText.textContent = `${mb} / 500 MB`;
       if (!f.name.toLowerCase().endsWith(".apk")) {
-        log("تحذير: الملف لا ينتهي بـ .apk", "warn");
+        setStatus("صيغة غير مدعومة", "err");
+        log("الملف يجب أن ينتهي بـ .apk", "warn");
       } else if (f.size > MAX_APK_BYTES) {
+        setStatus("تجاوز 500 MB", "err");
         log(`رفض: حجم الملف (${mb} MB) يتجاوز 500 MB.`, "err");
       } else {
+        setStatus("ملف جاهز");
         log(`تم اختيار ${f.name} (${mb} MB).`, "ok");
       }
     });
@@ -254,44 +371,30 @@
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28"
       };
-
-      const byTagUrl = `https://api.github.com/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(tag)}`;
-      let res = await fetch(byTagUrl, { headers });
-      if (res.ok) {
-        return await res.json();
-      }
-
+      const base = `https://api.github.com/repos/${owner}/${repo}/releases`;
+      let res = await fetch(`${base}/tags/${encodeURIComponent(tag)}`, { headers });
+      if (res.ok) return await res.json();
       if (res.status !== 404) {
-        const errText = await res.text();
-        throw new Error(`فشل فحص الإصدار (${res.status}): ${errText}`);
+        throw new Error(`فشل فحص الإصدار (${res.status}): ${await res.text()}`);
       }
-
-      log(`الإصدار ${tag} غير موجود، جاري إنشاؤه...`);
-      const createUrl = `https://api.github.com/repos/${owner}/${repo}/releases`;
-      res = await fetch(createUrl, {
+      log(`إنشاء الإصدار ${tag}...`);
+      res = await fetch(base, {
         method: "POST",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tag_name: tag,
-          name: `APK Release ${tag}`,
-          draft: false,
-          prerelease: false
-        })
+        body: JSON.stringify({ tag_name: tag, name: `APK Release ${tag}`, draft: false, prerelease: false })
       });
-
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`فشل إنشاء الإصدار (${res.status}): ${errText}`);
-      }
+      if (!res.ok) throw new Error(`فشل إنشاء الإصدار (${res.status}): ${await res.text()}`);
       return await res.json();
     }
 
-    function uploadAssetWithProgress(uploadUrlTemplate, file, token) {
+    function uploadAsset(uploadUrlTemplate, file, token) {
       return new Promise((resolve, reject) => {
         const baseUploadUrl = uploadUrlTemplate.replace(/\{\?.*\}/, "");
         const url = `${baseUploadUrl}?name=${encodeURIComponent(file.name)}`;
-
         const xhr = new XMLHttpRequest();
+        activeXhr = xhr;
+
+        const startedAt = performance.now();
         xhr.open("POST", url, true);
         xhr.setRequestHeader("Authorization", `Bearer ${token}`);
         xhr.setRequestHeader("Accept", "application/vnd.github+json");
@@ -300,25 +403,35 @@
         xhr.upload.onprogress = (e) => {
           if (!e.lengthComputable) return;
           const pct = Math.round((e.loaded / e.total) * 100);
+          const elapsedSec = Math.max((performance.now() - startedAt) / 1000, 0.2);
+          const speedMBps = (e.loaded / (1024 * 1024)) / elapsedSec;
+          const remBytes = e.total - e.loaded;
+          const etaSec = speedMBps > 0 ? remBytes / (1024 * 1024) / speedMBps : Infinity;
+
           progressBar.style.width = `${pct}%`;
-          statusText.textContent = `جاري الرفع... ${pct}%`;
+          pctText.textContent = `${pct}%`;
           sizeText.textContent = `${(e.loaded / (1024 * 1024)).toFixed(1)} / ${(e.total / (1024 * 1024)).toFixed(1)} MB`;
+          speedText.textContent = `${speedMBps.toFixed(2)} MB/s`;
+          etaText.textContent = formatEta(etaSec);
         };
 
         xhr.onload = () => {
+          activeXhr = null;
           if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              resolve(JSON.parse(xhr.responseText));
-            } catch (_) {
-              resolve({});
-            }
+            try { resolve(JSON.parse(xhr.responseText)); } catch (_) { resolve({}); }
           } else {
-            reject(new Error(`فشل رفع الملف (${xhr.status}): ${xhr.responseText || "تحقق من CORS أو الصلاحيات"}`));
+            reject(new Error(`فشل الرفع (${xhr.status}): ${xhr.responseText || "تحقق من الصلاحيات أو CORS"}`));
           }
         };
 
+        xhr.onabort = () => {
+          activeXhr = null;
+          reject(new Error("تم إلغاء الرفع بواسطة المستخدم."));
+        };
+
         xhr.onerror = () => {
-          reject(new Error("خطأ شبكة أو حظر CORS أثناء الرفع إلى uploads.github.com. ارفع الملف يدويًا من صفحة Releases في المستودع."));
+          activeXhr = null;
+          reject(new Error("خطأ شبكة أو حظر CORS أثناء الرفع إلى uploads.github.com."));
         };
 
         xhr.send(file);
@@ -332,49 +445,49 @@
       const token = tokenEl.value.trim();
       const file = fileEl.files && fileEl.files[0];
 
-      if (!owner || !repo || !tag) {
-        log("أدخل Owner و Repo و Tag.", "err");
+      if (!owner || !repo || !tag || !token) {
+        setStatus("نقص بيانات", "err");
+        log("أدخل Owner و Repo و Tag و Token.", "err");
         return;
       }
-      if (!token) {
-        log("أدخل GitHub Token أولاً.", "err");
-        return;
-      }
-      if (!file) {
-        log("اختر ملف APK أولاً.", "err");
-        return;
-      }
-      if (!file.name.toLowerCase().endsWith(".apk")) {
-        log("يُسمح فقط بملفات .apk", "err");
-        return;
-      }
-      if (file.size > MAX_APK_BYTES) {
-        log("حجم الملف أكبر من 500 MB (524,288,000 بايت).", "err");
+      if (!file || !file.name.toLowerCase().endsWith(".apk") || file.size > MAX_APK_BYTES) {
+        setStatus("ملف غير صالح", "err");
+        log("اختر ملف .apk بحجم لا يتجاوز 500 MB.", "err");
         return;
       }
 
       uploadBtn.disabled = true;
+      cancelBtn.disabled = false;
+      copyBtn.disabled = true;
+      openBtn.disabled = true;
       downloadBox.style.display = "none";
       progressBar.style.width = "0%";
-      statusText.textContent = "جاري تجهيز الإصدار...";
+      pctText.textContent = "0%";
+      setStatus("تجهيز الإصدار", "run");
 
       try {
         const release = await getOrCreateRelease(owner, repo, tag, token);
-        log(`تم تجهيز الإصدار: ${release.tag_name}`, "ok");
+        setStatus("جاري الرفع", "run");
+        log(`تم تجهيز ${release.tag_name}، بدء الرفع...`, "ok");
 
-        const asset = await uploadAssetWithProgress(release.upload_url, file, token);
+        const asset = await uploadAsset(release.upload_url, file, token);
+        lastDownloadUrl = asset.browser_download_url || release.html_url;
         progressBar.style.width = "100%";
-        statusText.textContent = "اكتمل الرفع بنجاح";
-        log(`تم رفع ${file.name} بنجاح.`, "ok");
+        pctText.textContent = "100%";
+        etaText.textContent = "المتبقي: 0د 0ث";
+        setStatus("مكتمل", "ok");
+        copyBtn.disabled = false;
+        openBtn.disabled = false;
 
-        const dlUrl = asset.browser_download_url || `${release.html_url}`;
         downloadBox.style.display = "block";
-        downloadBox.innerHTML = `رابط التحميل: <a href="${dlUrl}" target="_blank" rel="noopener" style="color:#86efac">${dlUrl}</a>`;
+        downloadBox.innerHTML = `رابط التحميل: <a href="${lastDownloadUrl}" target="_blank" rel="noopener" style="color:#86efac">${lastDownloadUrl}</a>`;
+        log(`تم رفع ${file.name} بنجاح.`, "ok");
       } catch (err) {
-        statusText.textContent = "فشل الرفع";
+        setStatus(err.message.includes("إلغاء") ? "ملغى" : "فشل الرفع", "err");
         log(err.message, "err");
       } finally {
         uploadBtn.disabled = false;
+        cancelBtn.disabled = true;
       }
     });
 

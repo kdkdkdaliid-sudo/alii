@@ -3,642 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مركز الملفات والأكواد</title>
+  <title>رفع APK (500 MB) إلى GitHub Releases</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --card-inner: #0f172a;
-      --border: #24324d;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --border: #334155;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      margin: 0;
-      padding: 16px;
-      line-height: 1.5;
+      padding: 20px;
     }
-    .container { max-width: 880px; margin: auto; }
-    .header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .header h1 { margin: 0; font-size: 20px; }
-    .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
-    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, .btn-link {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: 0.15s ease;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
-    .btn-sec { background: #1e293b; color: var(--text); border-color: var(--border); }
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .panel.open { display: block; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
-    .tab { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-    input, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-inner);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 10px;
-      font-family: inherit;
-    }
-    textarea { font-family: monospace; min-height: 170px; resize: vertical; direction: ltr; text-align: left; }
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .toolbar input { margin: 0; flex: 1; min-width: 200px; }
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 12px; }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .status-bar { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .file-card {
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 22px;
     }
-    .file-top {
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, textarea, button {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    input[type="file"] { padding: 9px; }
+    .row { margin-top: 12px; }
+    .actions {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       gap: 10px;
       flex-wrap: wrap;
+      margin-top: 14px;
     }
-    .file-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 6px;
+    button {
+      flex: 1;
+      min-width: 170px;
+      background: var(--accent);
+      border: none;
       font-weight: 700;
-      text-transform: uppercase;
+      cursor: pointer;
     }
-    .badge-html { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .badge-img { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .badge-file { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-    .file-meta { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-all; }
-    .file-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .preview-box {
-      margin-top: 12px;
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .progress-wrap {
+      margin-top: 16px;
+      background: var(--input);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 999px;
       overflow: hidden;
-      background: #fff;
+      height: 14px;
     }
-    .preview-box iframe { width: 100%; height: 240px; border: 0; display: block; }
-    .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 10px; display: block; border: 1px solid var(--border); }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.85);
-      z-index: 999;
-      padding: 16px;
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.2s ease;
     }
-    .modal.open { display: flex; flex-direction: column; }
-    .modal-head {
-      background: var(--card);
-      padding: 12px 16px;
-      border-radius: 12px 12px 0 0;
-      border: 1px solid var(--border);
+    .meta {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .modal-body {
-      flex: 1;
-      background: #fff;
-      border-radius: 0 0 12px 12px;
-      overflow: hidden;
+    .log {
+      margin-top: 14px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
     }
-    .modal-body iframe { width: 100%; height: 100%; border: 0; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--primary);
-      padding: 10px 18px;
-      border-radius: 30px;
+    .ok { color: #4ade80; }
+    .warn { color: #fbbf24; }
+    .err { color: #f87171; }
+    .link-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #06281e;
+      border: 1px solid #15803d;
       font-size: 13px;
+      word-break: break-all;
       display: none;
-      z-index: 1000;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
+  <div class="wrap">
+    <h1>رفع ملف APK (حد 500 MB) إلى GitHub Releases</h1>
+    <p class="sub">
+      الحد الأقصى: <b>524,288,000 بايت (500 MB)</b>. يتم إنشاء Release ثم رفع ملف <code>.apk</code> كأصل (Asset) عبر GitHub API.
+      ملاحظة: يفضّل استخدام Fine-grained PAT بصلاحية <b>Contents: Read and write</b> على المستودع المستهدف.
+    </p>
+
+    <div class="grid">
       <div>
-        <h1>مركز الملفات والأكواد</h1>
-        <p>معاينة صفحات HTML، نسخ الأكواد مباشرة، وإدارة الملفات</p>
+        <label for="owner">اسم الحساب / المالك (Owner)</label>
+        <input id="owner" type="text" value="kdkdkdaliid-sudo" placeholder="kdkdkdaliid-sudo" />
       </div>
-      <div class="btn-group">
-        <button class="btn-sec" id="toggleAdmin">لوحة التحكم</button>
-        <button class="btn-primary" id="refreshBtn">تحديث</button>
+      <div>
+        <label for="repo">اسم المستودع (Repo)</label>
+        <input id="repo" type="text" value="alii" placeholder="alii" />
       </div>
-    </div>
-
-    <div class="panel" id="adminPanel">
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <input id="tokenInput" type="password" style="margin:0; flex:1; min-width:200px;" placeholder="أدخل GitHub Token (يُحفظ على جهازك فقط)" />
-        <button class="btn-primary" id="saveTokenBtn">حفظ الرمز</button>
-      </div>
-
-      <div class="tabs">
-        <button class="tab active" data-tab="tabHtml">إضافة / تعديل صفحة HTML</button>
-        <button class="tab" data-tab="tabFile">رفع / تعديل ملف عادي</button>
-      </div>
-
-      <div class="tab-content active" id="tabHtml">
-        <input id="htmlFileName" placeholder="اسم ملف HTML (مثال: page.html)" dir="ltr" />
-        <textarea id="htmlCodeInput" placeholder="اكتب أو الصق كود HTML هنا..."></textarea>
-        <div class="btn-group">
-          <button class="btn-success" id="saveHtmlBtn">حفظ صفحة HTML</button>
-          <button class="btn-sec" id="previewDraftBtn">معاينة الكود قبل الحفظ</button>
-          <button class="btn-sec" id="clearHtmlBtn">تفريغ</button>
-        </div>
-      </div>
-
-      <div class="tab-content" id="tabFile">
-        <input type="file" id="fileInput" />
-        <input id="customFileName" placeholder="اسم الملف عند الحفظ" dir="ltr" />
-        <button class="btn-primary" id="uploadFileBtn">رفع / تحديث الملف</button>
+      <div>
+        <label for="tag">وسم الإصدار (Tag)</label>
+        <input id="tag" type="text" value="v1.0.0" placeholder="v1.0.0" />
       </div>
     </div>
 
-    <div class="toolbar">
-      <input id="searchInput" placeholder="ابحث عن اسم ملف أو صفحة..." />
-      <div class="filter-pills">
-        <button class="pill active" data-filter="all">الكل</button>
-        <button class="pill" data-filter="html">صفحات HTML</button>
-        <button class="pill" data-filter="other">ملفات وصور</button>
-      </div>
+    <div class="row">
+      <label for="token">GitHub Token (يُحفظ محليًا في المتصفح فقط)</label>
+      <input id="token" type="password" placeholder="ghp_... أو github_pat_..." autocomplete="off" />
     </div>
 
-    <div class="status-bar" id="statusBar">جاري التحميل...</div>
-    <div id="fileList"></div>
+    <div class="row">
+      <label for="apkFile">ملف APK (حتى 500 MB)</label>
+      <input id="apkFile" type="file" accept=".apk,application/vnd.android.package-archive" />
+    </div>
+
+    <div class="actions">
+      <button id="uploadBtn" type="button">بدء الرفع إلى GitHub Release</button>
+      <button id="saveBtn" class="secondary" type="button">حفظ الإعدادات</button>
+      <button id="clearBtn" class="secondary" type="button">مسح التوكن</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div class="meta">
+      <span id="statusText">جاهز</span>
+      <span id="sizeText">0 / 0 MB</span>
+    </div>
+
+    <div id="downloadBox" class="link-box"></div>
+    <div id="log" class="log"></div>
   </div>
-
-  <div class="modal" id="previewModal">
-    <div class="modal-head">
-      <strong id="modalTitle">معاينة الصفحة</strong>
-      <div class="btn-group">
-        <button class="btn-success" id="modalCopyBtn">نسخ محتوى HTML</button>
-        <button class="btn-danger" id="closeModalBtn">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal-body">
-      <iframe id="modalFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
-    const REPO = {
-      owner: "kdkdkdaliid-sudo",
-      repo: "alii",
-      branch: "main",
-      folder: "files"
-    };
-    const TOKEN_KEY = "gh_admin_token_v1";
+    const MAX_APK_BYTES = 500 * 1024 * 1024; // 524,288,000 بايت (500 MB)
+    const STORAGE_KEY = "gh_apk_uploader_cfg_v1";
+
     const $ = (id) => document.getElementById(id);
+    const ownerEl = $("owner");
+    const repoEl = $("repo");
+    const tagEl = $("tag");
+    const tokenEl = $("token");
+    const fileEl = $("apkFile");
+    const uploadBtn = $("uploadBtn");
+    const saveBtn = $("saveBtn");
+    const clearBtn = $("clearBtn");
+    const progressBar = $("progressBar");
+    const statusText = $("statusText");
+    const sizeText = $("sizeText");
+    const logEl = $("log");
+    const downloadBox = $("downloadBox");
 
-    let allFiles = [];
-    let htmlCache = {};
-    let currentFilter = "all";
-    let modalCurrentCode = "";
-
-    function showToast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = "none", 2600);
+    function log(msg, cls = "") {
+      const time = new Date().toLocaleTimeString("ar-IQ");
+      const span = document.createElement("div");
+      if (cls) span.className = cls;
+      span.textContent = `[${time}] ${msg}`;
+      logEl.appendChild(span);
+      logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function getToken() {
-      return (localStorage.getItem(TOKEN_KEY) || $("tokenInput").value).trim();
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.owner) ownerEl.value = cfg.owner;
+        if (cfg.repo) repoEl.value = cfg.repo;
+        if (cfg.tag) tagEl.value = cfg.tag;
+        if (cfg.token) tokenEl.value = cfg.token;
+        log("تم تحميل الإعدادات المحفوظة.", "ok");
+      } catch (_) {}
     }
 
-    function isHtml(name) {
-      return /\.(html|htm)$/i.test(name);
-    }
+    saveBtn.addEventListener("click", () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        owner: ownerEl.value.trim(),
+        repo: repoEl.value.trim(),
+        tag: tagEl.value.trim(),
+        token: tokenEl.value.trim()
+      }));
+      log("تم حفظ الإعدادات في localStorage.", "ok");
+    });
 
-    function isImage(name) {
-      return /\.(jpg|jpeg|png|gif|webp|svg)$/i.test(name);
-    }
+    clearBtn.addEventListener("click", () => {
+      tokenEl.value = "";
+      localStorage.removeItem(STORAGE_KEY);
+      log("تم مسح التوكن المحفوظ.", "warn");
+    });
 
-    function formatSize(bytes) {
-      if (!bytes) return "";
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-    }
-
-    function rawUrl(name) {
-      return `https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${REPO.branch}/${REPO.folder}/${encodeURIComponent(name)}`;
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result.split(",")[1]);
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
-    }
-
-    function copyTextSafe(text, successMsg) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    fileEl.addEventListener("change", () => {
+      const f = fileEl.files && fileEl.files[0];
+      downloadBox.style.display = "none";
+      progressBar.style.width = "0%";
+      if (!f) {
+        sizeText.textContent = "0 / 0 MB";
+        return;
+      }
+      const mb = (f.size / (1024 * 1024)).toFixed(2);
+      sizeText.textContent = `${mb} / 500 MB`;
+      if (!f.name.toLowerCase().endsWith(".apk")) {
+        log("تحذير: الملف لا ينتهي بـ .apk", "warn");
+      } else if (f.size > MAX_APK_BYTES) {
+        log(`رفض: حجم الملف (${mb} MB) يتجاوز 500 MB.`, "err");
       } else {
-        fallbackCopy(text, successMsg);
+        log(`تم اختيار ${f.name} (${mb} MB).`, "ok");
       }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg);
-      } catch (e) {
-        alert("تعذر النسخ التلقائي، افتح المعاينة وانسخ يدوياً.");
-      }
-      document.body.removeChild(ta);
-    }
-
-    $("tokenInput").value = localStorage.getItem(TOKEN_KEY) || "";
-    $("toggleAdmin").onclick = () => $("adminPanel").classList.toggle("open");
-
-    $("saveTokenBtn").onclick = () => {
-      const val = $("tokenInput").value.trim();
-      if (val) localStorage.setItem(TOKEN_KEY, val);
-      else localStorage.removeItem(TOKEN_KEY);
-      showToast("تم تحديث حالة الرمز محلياً");
-      renderFiles();
-    };
-
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".tab, .tab-content").forEach(el => el.classList.remove("active"));
-        btn.classList.add("active");
-        $(btn.dataset.tab).classList.add("active");
-      };
     });
 
-    document.querySelectorAll(".pill").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll(".pill").forEach(el => el.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        renderFiles();
+    async function getOrCreateRelease(owner, repo, tag, token) {
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
       };
-    });
 
-    $("searchInput").oninput = renderFiles;
-
-    $("fileInput").onchange = () => {
-      const f = $("fileInput").files[0];
-      if (f) $("customFileName").value = f.name;
-    };
-
-    function openPreview(title, code) {
-      $("modalTitle").textContent = title;
-      modalCurrentCode = code;
-      $("modalFrame").srcdoc = code;
-      $("previewModal").classList.add("open");
-    }
-
-    $("closeModalBtn").onclick = () => {
-      $("previewModal").classList.remove("open");
-      $("modalFrame").srcdoc = "";
-    };
-
-    $("modalCopyBtn").onclick = () => copyTextSafe(modalCurrentCode, "تم نسخ محتوى HTML بالكامل");
-
-    $("previewDraftBtn").onclick = () => {
-      const code = $("htmlCodeInput").value;
-      if (!code.trim()) return alert("اكتب كود HTML أولاً");
-      openPreview($("htmlFileName").value || "معاينة مسودة HTML", code);
-    };
-
-    $("clearHtmlBtn").onclick = () => {
-      $("htmlFileName").value = "";
-      $("htmlCodeInput").value = "";
-    };
-
-    async function fetchHtmlContent(name) {
-      if (htmlCache[name] !== undefined) return htmlCache[name];
-      const res = await fetch(`${rawUrl(name)}?t=${Date.now()}`);
-      if (!res.ok) throw new Error("فشل جلب محتوى الملف");
-      const text = await res.text();
-      htmlCache[name] = text;
-      return text;
-    }
-
-    async function loadFiles() {
-      $("statusBar").textContent = "جاري جلب الملفات من المستودع...";
-      try {
-        const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${REPO.folder}?ref=${REPO.branch}&t=${Date.now()}`;
-        const res = await fetch(api);
-        if (res.status === 404) {
-          allFiles = [];
-          $("statusBar").textContent = "لا توجد ملفات مرفوعة حالياً.";
-          $("fileList").innerHTML = "";
-          return;
-        }
-        if (!res.ok) throw new Error("تعذر الاتصال بـ GitHub");
-        const data = await res.json();
-        allFiles = data.filter(item => item.type === "file");
-
-        await Promise.all(
-          allFiles.filter(f => isHtml(f.name)).map(f => fetchHtmlContent(f.name).catch(() => ""))
-        );
-
-        renderFiles();
-      } catch (err) {
-        $("statusBar").textContent = "حدث خطأ أثناء تحميل القائمة.";
+      const byTagUrl = `https://api.github.com/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(tag)}`;
+      let res = await fetch(byTagUrl, { headers });
+      if (res.ok) {
+        return await res.json();
       }
-    }
 
-    function renderFiles() {
-      const query = $("searchInput").value.trim().toLowerCase();
-      const isAdmin = Boolean(getToken());
-      const filtered = allFiles.filter(f => {
-        const matchText = f.name.toLowerCase().includes(query);
-        if (!matchText) return false;
-        if (currentFilter === "html") return isHtml(f.name);
-        if (currentFilter === "other") return !isHtml(f.name);
-        return true;
+      if (res.status !== 404) {
+        const errText = await res.text();
+        throw new Error(`فشل فحص الإصدار (${res.status}): ${errText}`);
+      }
+
+      log(`الإصدار ${tag} غير موجود، جاري إنشاؤه...`);
+      const createUrl = `https://api.github.com/repos/${owner}/${repo}/releases`;
+      res = await fetch(createUrl, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tag_name: tag,
+          name: `APK Release ${tag}`,
+          draft: false,
+          prerelease: false
+        })
       });
 
-      $("statusBar").textContent = `العناصر المعروضة: ${filtered.length} من أصل ${allFiles.length}`;
-      const list = $("fileList");
-      list.innerHTML = "";
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`فشل إنشاء الإصدار (${res.status}): ${errText}`);
+      }
+      return await res.json();
+    }
 
-      filtered.forEach(item => {
-        const htmlType = isHtml(item.name);
-        const imgType = isImage(item.name);
-        const url = rawUrl(item.name);
+    function uploadAssetWithProgress(uploadUrlTemplate, file, token) {
+      return new Promise((resolve, reject) => {
+        const baseUploadUrl = uploadUrlTemplate.replace(/\{\?.*\}/, "");
+        const url = `${baseUploadUrl}?name=${encodeURIComponent(file.name)}`;
 
-        const card = document.createElement("div");
-        card.className = "file-card";
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", url, true);
+        xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+        xhr.setRequestHeader("Accept", "application/vnd.github+json");
+        xhr.setRequestHeader("Content-Type", "application/vnd.android.package-archive");
 
-        const badgeClass = htmlType ? "badge-html" : (imgType ? "badge-img" : "badge-file");
-        const badgeLabel = htmlType ? "HTML" : (imgType ? "صورة" : "ملف");
-
-        card.innerHTML = `
-          <div class="file-top">
-            <div>
-              <div class="file-title">
-                <span class="badge ${badgeClass}">${badgeLabel}</span>
-                <strong>${item.name}</strong>
-                <span style="font-size:12px; color:var(--muted)">(${formatSize(item.size)})</span>
-              </div>
-              <div class="file-meta">${url}</div>
-            </div>
-          </div>
-          ${htmlType ? `<div class="preview-box"><iframe sandbox="allow-scripts" loading="lazy"></iframe></div>` : ""}
-          ${imgType ? `<img class="preview-img" src="${url}" alt="${item.name}" loading="lazy" />` : ""}
-          <div class="file-actions">
-            ${htmlType ? `
-              <button class="btn-success copy-content-btn">نسخ المحتوى (HTML)</button>
-              <button class="btn-primary full-preview-btn">معاينة كاملة</button>
-            ` : `
-              <a class="btn-link btn-success" href="${url}" download="${item.name}">تنزيل</a>
-            `}
-            <button class="btn-sec copy-url-btn">نسخ الرابط</button>
-            ${isAdmin ? `
-              <button class="btn-warning edit-item-btn">تعديل</button>
-              <button class="btn-danger delete-item-btn">حذف</button>
-            ` : ""}
-          </div>
-        `;
-
-        if (htmlType) {
-          const code = htmlCache[item.name] || "";
-          card.querySelector("iframe").srcdoc = code;
-
-          card.querySelector(".copy-content-btn").onclick = async () => {
-            try {
-              const latest = await fetchHtmlContent(item.name);
-              copyTextSafe(latest, `تم نسخ محتوى ${item.name} إلى الحافظة`);
-            } catch {
-              showToast("تعذر نسخ المحتوى");
-            }
-          };
-
-          card.querySelector(".full-preview-btn").onclick = async () => {
-            const latest = await fetchHtmlContent(item.name);
-            openPreview(item.name, latest);
-          };
-        }
-
-        card.querySelector(".copy-url-btn").onclick = () => {
-          copyTextSafe(url, `تم نسخ رابط: ${item.name}`);
+        xhr.upload.onprogress = (e) => {
+          if (!e.lengthComputable) return;
+          const pct = Math.round((e.loaded / e.total) * 100);
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `جاري الرفع... ${pct}%`;
+          sizeText.textContent = `${(e.loaded / (1024 * 1024)).toFixed(1)} / ${(e.total / (1024 * 1024)).toFixed(1)} MB`;
         };
 
-        if (isAdmin) {
-          card.querySelector(".edit-item-btn").onclick = async () => {
-            $("adminPanel").classList.add("open");
-            if (htmlType) {
-              document.querySelector('[data-tab="tabHtml"]').click();
-              $("htmlFileName").value = item.name;
-              $("htmlCodeInput").value = await fetchHtmlContent(item.name);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-              showToast("تم تحميل الكود للتعديل");
-            } else {
-              document.querySelector('[data-tab="tabFile"]').click();
-              $("customFileName").value = item.name;
-              $("fileInput").click();
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              resolve(JSON.parse(xhr.responseText));
+            } catch (_) {
+              resolve({});
             }
-          };
+          } else {
+            reject(new Error(`فشل رفع الملف (${xhr.status}): ${xhr.responseText || "تحقق من CORS أو الصلاحيات"}`));
+          }
+        };
 
-          card.querySelector(".delete-item-btn").onclick = () => deleteFile(item);
-        }
+        xhr.onerror = () => {
+          reject(new Error("خطأ شبكة أو حظر CORS أثناء الرفع إلى uploads.github.com. ارفع الملف يدويًا من صفحة Releases في المستودع."));
+        };
 
-        list.appendChild(card);
+        xhr.send(file);
       });
     }
 
-    async function putToGitHub(fileName, base64Content, commitMsg) {
-      const token = getToken();
+    uploadBtn.addEventListener("click", async () => {
+      const owner = ownerEl.value.trim();
+      const repo = repoEl.value.trim();
+      const tag = tagEl.value.trim();
+      const token = tokenEl.value.trim();
+      const file = fileEl.files && fileEl.files[0];
+
+      if (!owner || !repo || !tag) {
+        log("أدخل Owner و Repo و Tag.", "err");
+        return;
+      }
       if (!token) {
-        $("adminPanel").classList.add("open");
-        alert("أدخل GitHub Token في لوحة التحكم أولاً");
-        return false;
+        log("أدخل GitHub Token أولاً.", "err");
+        return;
       }
-
-      const path = `${REPO.folder}/${fileName}`;
-      const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
-
-      let sha;
-      const check = await fetch(`${api}?ref=${REPO.branch}&t=${Date.now()}`);
-      if (check.ok) {
-        const existing = await check.json();
-        sha = existing.sha;
+      if (!file) {
+        log("اختر ملف APK أولاً.", "err");
+        return;
       }
-
-      const res = await fetch(api, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: commitMsg,
-          content: base64Content,
-          branch: REPO.branch,
-          ...(sha ? { sha } : {})
-        })
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        alert(`فشلت العملية (${res.status}): ${err.message || "تحقق من Token"}`);
-        return false;
+      if (!file.name.toLowerCase().endsWith(".apk")) {
+        log("يُسمح فقط بملفات .apk", "err");
+        return;
       }
-      return true;
-    }
-
-    $("saveHtmlBtn").onclick = async () => {
-      let name = $("htmlFileName").value.trim();
-      const code = $("htmlCodeInput").value;
-      if (!name) return alert("اكتب اسم ملف HTML (مثال: index2.html)");
-      if (!isHtml(name)) name += ".html";
-      if (!code.trim()) return alert("الكود فارغ!");
-
-      $("statusBar").textContent = `جاري حفظ ${name}...`;
-      const ok = await putToGitHub(name, utf8ToBase64(code), `Save HTML ${name}`);
-      if (ok) {
-        htmlCache[name] = code;
-        showToast(`تم حفظ ${name} بنجاح`);
-        await loadFiles();
-      }
-    };
-
-    $("uploadFileBtn").onclick = async () => {
-      const file = $("fileInput").files[0];
-      const name = ($("customFileName").value.trim() || (file && file.name));
-      if (!file || !name) return alert("اختر ملفاً أولاً");
-
-      $("statusBar").textContent = `جاري رفع ${name}...`;
-      const b64 = await fileToBase64(file);
-      const ok = await putToGitHub(name, b64, `Upload ${name}`);
-      if (ok) {
-        delete htmlCache[name];
-        $("fileInput").value = "";
-        showToast(`تم رفع ${name} بنجاح`);
-        await loadFiles();
-      }
-    };
-
-    async function deleteFile(item) {
-      if (!confirm(`هل أنت متأكد من حذف "${item.name}" نهائياً؟`)) return;
-      const token = getToken();
-      if (!token) return alert("أدخل GitHub Token أولاً");
-
-      $("statusBar").textContent = `جاري حذف ${item.name}...`;
-      const path = `${REPO.folder}/${item.name}`;
-      const api = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${path}`;
-
-      const res = await fetch(api, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: `Delete ${item.name}`,
-          sha: item.sha,
-          branch: REPO.branch
-        })
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        alert(`فشل الحذف (${res.status}): ${err.message || "تحقق من الصلاحيات"}`);
+      if (file.size > MAX_APK_BYTES) {
+        log("حجم الملف أكبر من 500 MB (524,288,000 بايت).", "err");
         return;
       }
 
-      delete htmlCache[item.name];
-      showToast(`تم حذف ${item.name}`);
-      await loadFiles();
-    }
+      uploadBtn.disabled = true;
+      downloadBox.style.display = "none";
+      progressBar.style.width = "0%";
+      statusText.textContent = "جاري تجهيز الإصدار...";
 
-    $("refreshBtn").onclick = () => {
-      htmlCache = {};
-      loadFiles();
-    };
+      try {
+        const release = await getOrCreateRelease(owner, repo, tag, token);
+        log(`تم تجهيز الإصدار: ${release.tag_name}`, "ok");
 
-    loadFiles();
+        const asset = await uploadAssetWithProgress(release.upload_url, file, token);
+        progressBar.style.width = "100%";
+        statusText.textContent = "اكتمل الرفع بنجاح";
+        log(`تم رفع ${file.name} بنجاح.`, "ok");
+
+        const dlUrl = asset.browser_download_url || `${release.html_url}`;
+        downloadBox.style.display = "block";
+        downloadBox.innerHTML = `رابط التحميل: <a href="${dlUrl}" target="_blank" rel="noopener" style="color:#86efac">${dlUrl}</a>`;
+      } catch (err) {
+        statusText.textContent = "فشل الرفع";
+        log(err.message, "err");
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    loadCfg();
   </script>
 </body>
 </html>
